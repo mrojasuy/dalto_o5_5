@@ -1,0 +1,194 @@
+/*
+ * Modo Daltónico para MantisBT
+ *
+ * - Los colores se corrigen con un filtro SVG (feColorMatrix de "daltonización")
+ *   aplicado al elemento raíz: no se reescribe el color de ningún elemento.
+ * - El filtro sobre <html> no crea un nuevo bloque contenedor, así que los
+ *   elementos fixed (navbar, sidebar, modales) mantienen su posición.
+ * - Todo lo configurable está en variables (no se asume un tema base).
+ */
+
+:root {
+	/* Centinela que el JS comprueba para saber que la hoja cargó (fallback seguro). */
+	--md-loaded: 1;
+
+	--md-widget-bg: #fff;
+	--md-widget-fg: #1a1a1a;
+	--md-widget-border: #1a1a1a;
+	--md-focus-ring: #000;
+	--md-badge-bg: #1a1a1a;
+	--md-badge-fg: #fff;
+	--md-radius: 4px;
+	--md-gap: 6px;
+	--md-offset: 12px;
+	--md-widget-height: 44px;
+	--md-z-index: 1030;
+	--md-font-size: 13px;
+	--md-contrast: 1.05;
+	--md-alert-marker: 6px;
+}
+
+/* ---------- Filtros de corrección (solo con el modo activo) ---------- */
+
+html.md-active[data-md-mode="protanopia"] {
+	filter: url("#md-filter-protanopia") contrast(var(--md-contrast));
+}
+
+html.md-active[data-md-mode="deuteranopia"] {
+	filter: url("#md-filter-deuteranopia") contrast(var(--md-contrast));
+}
+
+html.md-active[data-md-mode="tritanopia"] {
+	filter: url("#md-filter-tritanopia") contrast(var(--md-contrast));
+}
+
+/* ---------- Ayudas visuales no cromáticas (sin cambiar colores) ---------- */
+
+/* Enlaces distinguibles sin depender del color. */
+html.md-active .main-content a:not(.btn):not(.dropdown-toggle) {
+	text-decoration: underline;
+}
+
+/* Alertas: marcador lateral con patrón distinto por tipo (usa currentColor). */
+html.md-active .alert {
+	box-shadow: inset var(--md-alert-marker) 0 0 0 currentColor;
+}
+
+html.md-active .alert-danger {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+html.md-active .alert-warning {
+	outline: 2px dashed currentColor;
+	outline-offset: -2px;
+}
+
+html.md-active .alert-success {
+	outline: 2px dotted currentColor;
+	outline-offset: -2px;
+}
+
+/* Foco siempre visible. */
+html.md-active :focus {
+	outline: 2px solid var(--md-focus-ring);
+	outline-offset: 2px;
+}
+
+/* ---------- Widget flotante ---------- */
+
+/* Reserva espacio al final de la página: el widget no tapa contenido. */
+body.md-has-widget {
+	padding-bottom: calc(var(--md-widget-height) + (var(--md-offset) * 2));
+}
+
+.md-svg-filters {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.md-widget {
+	position: fixed;
+	right: var(--md-offset);
+	bottom: var(--md-offset);
+	z-index: var(--md-z-index);
+	display: flex;
+	align-items: center;
+	gap: var(--md-gap);
+	min-height: var(--md-widget-height);
+	padding: var(--md-gap);
+	box-sizing: border-box;
+	border: 1px solid var(--md-widget-border);
+	border-radius: var(--md-radius);
+	background: var(--md-widget-bg);
+	color: var(--md-widget-fg);
+	font-size: var(--md-font-size);
+	line-height: 1.3;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.md-toggle,
+.md-select {
+	min-height: 32px;
+	margin: 0;
+	padding: 4px 10px;
+	border: 2px solid var(--md-widget-border);
+	border-radius: var(--md-radius);
+	background: var(--md-widget-bg);
+	color: var(--md-widget-fg);
+	font-size: var(--md-font-size);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.md-toggle[aria-pressed="true"] {
+	background: var(--md-widget-fg);
+	color: var(--md-widget-bg);
+}
+
+.md-toggle:focus,
+.md-select:focus {
+	outline: 3px solid var(--md-focus-ring);
+	outline-offset: 2px;
+}
+
+.md-toggle .fa {
+	margin-right: 4px;
+}
+
+/* Indicador de accesibilidad (RF4). */
+.md-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 8px;
+	border-radius: var(--md-radius);
+	background: var(--md-badge-bg);
+	color: var(--md-badge-fg);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.md-badge[hidden] {
+	display: none;
+}
+
+.md-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Pantallas estrechas: el widget ocupa una franja inferior propia. */
+@media (max-width: 480px) {
+	.md-widget {
+		right: 0;
+		bottom: 0;
+		left: 0;
+		flex-wrap: wrap;
+		justify-content: center;
+		border-radius: 0;
+	}
+
+	body.md-has-widget {
+		padding-bottom: calc((var(--md-widget-height) * 2) + var(--md-offset));
+	}
+}
+
+@media print {
+	.md-widget {
+		display: none;
+	}
+
+	html.md-active {
+		filter: none;
+	}
+}
